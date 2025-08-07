@@ -46,10 +46,16 @@ async def load_project_data():
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Startup
-    create_database()  # Create database tables
-    await load_project_data()
+    try:
+        create_database()  # Create database tables
+        await load_project_data()
+        print("✅ Application startup completed successfully")
+    except Exception as e:
+        print(f"❌ Error during startup: {e}")
+        # Still allow app to start even if there are issues
     yield
     # Shutdown (if needed)
+    print("🔄 Application shutting down...")
     pass
 
 app = FastAPI(
@@ -559,4 +565,12 @@ async def save_project_data():
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run("main:app", host="127.0.0.1", port=8000, reload=True)
+    import os
+    
+    # Get port from environment variable (Render sets PORT=10000 by default)
+    port = int(os.environ.get("PORT", 8000))
+    host = os.environ.get("HOST", "0.0.0.0")  # Bind to 0.0.0.0 for Render
+    reload = os.environ.get("RELOAD", "false").lower() == "true"  # Only reload if explicitly set
+    
+    # Use app object directly instead of string for better compatibility
+    uvicorn.run(app, host=host, port=port, reload=reload)

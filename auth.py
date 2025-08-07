@@ -9,9 +9,10 @@ from database import get_db, User
 import secrets
 
 # Security configuration
-SECRET_KEY = "your-secret-key-here-change-in-production"  # In production, use environment variable
-ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_HOURS = 24
+import os
+SECRET_KEY = os.environ.get("SECRET_KEY", "your-secret-key-here-change-in-production")
+ALGORITHM = os.environ.get("JWT_ALGORITHM", "HS256")
+ACCESS_TOKEN_EXPIRE_HOURS = int(os.environ.get("ACCESS_TOKEN_EXPIRE_HOURS", "24"))
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token", auto_error=False)

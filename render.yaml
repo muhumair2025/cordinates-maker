@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: quran-coordinates-maker
+    env: python
+    region: oregon
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python main.py
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: JWT_ALGORITHM
+        value: HS256
+      - key: ACCESS_TOKEN_EXPIRE_HOURS
+        value: 24
+      - key: DATABASE_URL
+        value: sqlite:///./quran_coordinates.db
+      - key: HOST
+        value: 0.0.0.0
+    disk:
+      name: data-disk
+      mountPath: /opt/render/project/src
+      sizeGB: 1

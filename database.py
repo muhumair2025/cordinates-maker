@@ -5,11 +5,14 @@ from datetime import datetime
 import json
 
 # Database configuration
-SQLITE_DATABASE_URL = "sqlite:///./quran_coordinates.db"
+import os
+SQLITE_DATABASE_URL = os.environ.get("DATABASE_URL", "sqlite:///./quran_coordinates.db")
 
 engine = create_engine(
     SQLITE_DATABASE_URL, 
-    connect_args={"check_same_thread": False}
+    connect_args={"check_same_thread": False},
+    pool_pre_ping=True,  # Verify connections before use
+    echo=False  # Set to True for debugging SQL queries
 )
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
