@@ -1,0 +1,59 @@
+{
+  "project_info": {
+    "name": "Quran Coordinate Mapping",
+    "created_date": "2025-08-07T16:54:26.138013",
+    "total_pages": 2
+  },
+  "pages": {
+    "page_001": {
+      "page_id": "page_001",
+      "image_file": "e3fbc3af-3ca3-4777-abf9-097c59020b4d.jpg",
+      "original_filename": "istockphoto-471870403-612x612.jpg",
+      "image_dimensions": {
+        "width": 380,
+        "height": 612
+      },
+      "created_date": "2025-08-07T16:54:26.137986",
+      "last_modified": "2025-08-07T16:54:26.138007",
+      "ayahs": [
+        {
+          "id": "1_1",
+          "surah": 1,
+          "ayah": 1,
+          "coordinates": {
+            "type": "multi_rectangle",
+            "parts": [
+              {
+                "x": 126.5,
+                "y": 9.15625,
+                "width": 249,
+                "height": 36
+              },
+              {
+                "x": 169.5,
+                "y": 243.15625,
+                "width": 132,
+                "height": 39
+              }
+            ]
+          },
+          "arabic_text": "مَثَلُهُمْ كَمَثَلِ ٱلَّذِى ٱسْتَوْقَدَ نَارًۭا فَلَمَّآ أَضَآءَتْ مَا حَوْلَهُۥ",
+          "translation": "",
+          "transliteration": ""
+        }
+      ]
+    },
+    "page_002": {
+      "page_id": "page_002",
+      "image_file": "a56ca3a3-3504-422c-80fb-28f114358f74.jpg",
+      "original_filename": "istockphoto-471870403-612x612.jpg",
+      "image_dimensions": {
+        "width": 380,
+        "height": 612
+      },
+      "created_date": "2025-08-07T16:59:28.790033",
+      "last_modified": "2025-08-07T16:59:28.790063",
+      "ayahs": []
+    }
+  }
+}

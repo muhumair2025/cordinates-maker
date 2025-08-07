@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quran Coordinate Tracker</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="/static/css/style.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-dark">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0 h1">
+                <i class="fas fa-book-quran me-2"></i>
+                Quran Coordinate Tracker
+            </span>
+            <div class="d-flex align-items-center">
+                <div class="btn-group me-2">
+                    <button class="btn btn-outline-light" id="exportBtn">
+                        <i class="fas fa-download me-1"></i>Export Full
+                    </button>
+                    <button class="btn btn-outline-light" id="exportCleanBtn">
+                        <i class="fas fa-file-export me-1"></i>Export Clean
+                    </button>
+                </div>
+                <button class="btn btn-outline-light me-2" id="importBtn">
+                    <i class="fas fa-upload me-1"></i>Import JSON
+                </button>
+                <input type="file" id="importFile" accept=".json" style="display: none;">
+                
+                <!-- User Info and Logout -->
+                <div class="dropdown">
+                    <button class="btn btn-outline-light dropdown-toggle" type="button" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-user me-1"></i>{{ user.full_name if user else "User" }}
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                        <li><h6 class="dropdown-header">
+                            <i class="fas fa-envelope me-1"></i>{{ user.email if user else "" }}
+                        </h6></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <form method="post" action="/logout" style="margin: 0;">
+                                <button type="submit" class="dropdown-item">
+                                    <i class="fas fa-sign-out-alt me-1"></i>Logout
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid mt-3">
+        <div class="row">
+            <!-- Left Panel - Controls -->
+            <div class="col-md-3">
+                <div class="compact-card">
+                    <div class="card-header">
+                        <i class="fas fa-upload me-2"></i>Upload Image
+                    </div>
+                    <div class="card-body">
+                        <input type="file" class="form-control form-control-sm" id="imageUpload" accept=".png,.jpg,.jpeg">
+                        <div id="uploadStatus" class="mt-2"></div>
+                    </div>
+                </div>
+
+                <div class="compact-card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span><i class="fas fa-list me-2"></i>Pages</span>
+                        <div class="btn-group btn-group-sm">
+                            <button type="button" class="btn btn-outline-danger btn-sm" id="clearAllBtn" title="Clear All Data">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                            <button type="button" class="btn btn-outline-info btn-sm" id="refreshPagesBtn" title="Refresh Pages">
+                                <i class="fas fa-sync"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <select class="form-select form-control-sm" id="pageSelect">
+                            <option value="">Select a page...</option>
+                        </select>
+                        <div class="mt-2 d-flex justify-content-between align-items-center">
+                            <small class="text-muted">Total: <span id="totalPages">0</span></small>
+                            <button type="button" class="btn btn-outline-danger btn-sm" id="deletePageBtn" style="display: none;" title="Delete Current Page">
+                                <i class="fas fa-trash me-1"></i>Delete Page
+                            </button>
+                        </div>
+                        <div class="mt-2" id="pageInfo" style="display: none;">
+                            <small class="text-muted">
+                                <div>Created: <span id="pageCreated">-</span></div>
+                                <div>Size: <span id="pageDimensions">-</span></div>
+                                <div>Ayahs: <span id="pageAyahCount">0</span></div>
+                            </small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="compact-card">
+                    <div class="card-header">
+                        <i class="fas fa-crosshairs me-2"></i>Ayah Details
+                    </div>
+                    <div class="card-body">
+                        <form id="ayahForm" class="compact-form">
+                            <div class="row">
+                                <div class="col-6">
+                                    <label class="form-label">Surah</label>
+                                    <input type="number" class="form-control form-control-sm" id="surahNumber" min="1" max="114" required>
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label">Ayah</label>
+                                    <input type="number" class="form-control form-control-sm" id="ayahNumber" min="1" required>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Arabic Text</label>
+                                <textarea class="form-control form-control-sm" id="arabicText" rows="2" style="direction: rtl;"></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Translation</label>
+                                <textarea class="form-control form-control-sm" id="translation" rows="2"></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Transliteration</label>
+                                <input type="text" class="form-control form-control-sm" id="transliteration">
+                            </div>
+                            <div id="rectangleCoords">
+                                <div class="row">
+                                    <div class="col-3">
+                                        <label class="form-label">X</label>
+                                        <input type="number" class="form-control form-control-sm" id="coordX" readonly>
+                                    </div>
+                                    <div class="col-3">
+                                        <label class="form-label">Y</label>
+                                        <input type="number" class="form-control form-control-sm" id="coordY" readonly>
+                                    </div>
+                                    <div class="col-3">
+                                        <label class="form-label">W</label>
+                                        <input type="number" class="form-control form-control-sm" id="coordWidth" readonly>
+                                    </div>
+                                    <div class="col-3">
+                                        <label class="form-label">H</label>
+                                        <input type="number" class="form-control form-control-sm" id="coordHeight" readonly>
+                                    </div>
+                                </div>
+                                <div class="mt-2">
+                                    <small class="text-muted">
+                                        <i class="fas fa-info-circle me-1"></i>
+                                        <span id="drawingHint">Switch to Draw mode to create new rectangles</span>
+                                    </small>
+                                </div>
+                                <div class="mt-2" id="selectionControls" style="display: none;">
+                                    <div class="d-grid gap-1">
+                                        <button type="button" class="btn btn-outline-warning btn-sm" id="clearSelectionsBtn">
+                                            <i class="fas fa-eraser me-1"></i>Clear All Selections
+                                        </button>
+                                        <button type="button" class="btn btn-outline-danger btn-sm" id="deleteSelectedBtn">
+                                            <i class="fas fa-trash me-1"></i>Delete Selected
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-sm w-100 mt-3">
+                                <i class="fas fa-save me-1"></i>Save Ayah
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Auto Detection Panel - Hidden for now -->
+                <!-- <div class="compact-card">
+                    <div class="card-header">
+                        <i class="fas fa-magic me-2"></i>Auto Detection
+                    </div>
+                    <div class="card-body">
+                        <button type="button" class="btn btn-success btn-sm w-100 mb-2" id="detectAyahsBtn">
+                            <i class="fas fa-search me-1"></i>Detect All Ayahs
+                        </button>
+                        <button type="button" class="btn btn-outline-info btn-sm w-100 mb-2" id="detectNumbersBtn">
+                            <i class="fas fa-circle me-1"></i>Find Ayah Numbers
+                        </button>
+                        <div class="row">
+                            <div class="col-6">
+                                <label class="form-label">Min Size</label>
+                                <input type="number" class="form-control form-control-sm" id="minAyahSize" value="20" min="10" max="100">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">Sensitivity</label>
+                                <input type="range" class="form-range" id="detectionSensitivity" value="50" min="10" max="90">
+                            </div>
+                        </div>
+                    </div>
+                </div> -->
+
+                <div class="compact-card">
+                    <div class="card-header">
+                        <i class="fas fa-eye me-2"></i>View Options
+                    </div>
+                    <div class="card-body">
+                        <div class="form-check form-check-sm">
+                            <input class="form-check-input" type="checkbox" id="showOverlays" checked>
+                            <label class="form-check-label" for="showOverlays">
+                                Show Overlays
+                            </label>
+                        </div>
+                        <div class="form-check form-check-sm">
+                            <input class="form-check-input" type="checkbox" id="showGrid">
+                            <label class="form-check-label" for="showGrid">
+                                Show Grid
+                            </label>
+                        </div>
+                        <!-- Show Detections Option - Hidden for now -->
+                        <!-- <div class="form-check form-check-sm">
+                            <input class="form-check-input" type="checkbox" id="showDetections">
+                            <label class="form-check-label" for="showDetections">
+                                Show Detections
+                            </label>
+                        </div> -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Center Panel - Canvas -->
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5><i class="fas fa-image me-2"></i>Image Canvas</h5>
+                        <div class="btn-group" role="group">
+                            <button type="button" class="btn btn-sm btn-primary" id="selectModeBtn">
+                                <i class="fas fa-mouse-pointer me-1"></i>Select
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-primary" id="drawModeBtn">
+                                <i class="fas fa-vector-square me-1"></i>Draw Rectangle
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <div id="canvasContainer" class="position-relative overflow-auto" style="height: 70vh;">
+                            <!-- Canvas Toolbar -->
+                            <div class="canvas-toolbar">
+                                <button type="button" class="btn btn-outline-secondary" id="undoBtn" title="Undo (Ctrl+Z)" disabled>
+                                    <i class="fas fa-undo"></i>
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary" id="redoBtn" title="Redo (Ctrl+Y)" disabled>
+                                    <i class="fas fa-redo"></i>
+                                </button>
+                                <div class="border-start mx-1"></div>
+                                <button type="button" class="btn btn-outline-secondary" id="zoomInBtn" title="Zoom In">
+                                    <i class="fas fa-search-plus"></i>
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary" id="zoomOutBtn" title="Zoom Out">
+                                    <i class="fas fa-search-minus"></i>
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary" id="resetZoomBtn" title="Reset Zoom">
+                                    <i class="fas fa-expand-arrows-alt"></i>
+                                </button>
+                                <span class="zoom-info" id="zoomLevel">100%</span>
+                            </div>
+                            
+                            <div id="coordinateDisplay" class="coordinate-display" style="display: none;">
+                                <div>Mouse: <span id="realTimeCoords">0, 0</span></div>
+                            </div>
+                            <canvas id="imageCanvas" class="border"></canvas>
+                        </div>
+                    </div>
+                    <div class="card-footer py-2">
+                        <div class="row text-center">
+                            <div class="col">
+                                <small class="text-muted">Mouse: <span id="mouseCoords">0, 0</span></small>
+                            </div>
+                            <div class="col">
+                                <small class="text-muted">Mode: <span id="currentMode">Select</span></small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel - Ayah List -->
+            <div class="col-md-3">
+                <div class="compact-card">
+                    <div class="card-header">
+                        <i class="fas fa-list-ul me-2"></i>Page Ayahs
+                    </div>
+                    <div class="card-body p-0">
+                        <div id="ayahList" class="list-group list-group-flush" style="max-height: 350px; overflow-y: auto;">
+                            <div class="list-group-item text-center text-muted py-3">
+                                <i class="fas fa-map-marker-alt text-muted mb-2"></i><br>
+                                No ayahs mapped yet
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="compact-card">
+                    <div class="card-header">
+                        <i class="fas fa-code me-2"></i>JSON Preview
+                    </div>
+                    <div class="card-body p-0">
+                        <pre id="jsonPreview" class="m-0 p-2" style="max-height: 250px; overflow-y: auto; font-size: 0.7rem; background-color: #f8f9fa;">
+{
+  "message": "Select a page to view JSON structure"
+}
+                        </pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden file input for import -->
+    <input type="file" id="hiddenImportInput" accept=".json" style="display: none;">
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

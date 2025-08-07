@@ -1,0 +1,48 @@
+{
+  "format_version": "1.0",
+  "export_date": "2025-08-07T16:59:50.635799",
+  "total_pages": 2,
+  "total_ayahs": 1,
+  "pages": [
+    {
+      "page_number": 1,
+      "image_dimensions": {
+        "width": 380,
+        "height": 612
+      },
+      "ayah_count": 1,
+      "ayahs": [
+        {
+          "surah": 1,
+          "ayah": 1,
+          "coordinates": {
+            "type": "multi_rectangle",
+            "parts": [
+              {
+                "x": 126.5,
+                "y": 9.15625,
+                "width": 249,
+                "height": 36
+              },
+              {
+                "x": 169.5,
+                "y": 243.15625,
+                "width": 132,
+                "height": 39
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "page_number": 2,
+      "image_dimensions": {
+        "width": 380,
+        "height": 612
+      },
+      "ayah_count": 0,
+      "ayahs": []
+    }
+  ]
+}
